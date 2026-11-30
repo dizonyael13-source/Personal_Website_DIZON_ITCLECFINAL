@@ -29,39 +29,54 @@ export default function Particles() {
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i];
-        p.x += p.vx; p.y += p.vy;
+        p.x += p.vx;
+        p.y += p.vy;
         if (p.x < 0 || p.x > w) p.vx *= -1;
         if (p.y < 0 || p.y > h) p.vy *= -1;
-        ctx.fillStyle = "rgba(95,208,140,0.55)";
-        ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, 6.283); ctx.fill();
+
+        const dx = m.x - p.x;
+        const dy = m.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 140 && dist > 0) {
+          p.x -= (dx / dist) * 0.6;
+          p.y -= (dy / dist) * 0.6;
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(95, 208, 140, 0.45)";
+        ctx.fill();
+
         for (let j = i + 1; j < pts.length; j++) {
           const q = pts[j];
           const d = Math.hypot(p.x - q.x, p.y - q.y);
           if (d < 120) {
-            ctx.strokeStyle = `rgba(95,208,140,${0.16 * (1 - d / 120)})`;
-            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(95, 208, 140, ${0.14 * (1 - d / 120)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
           }
-        }
-        const dm = Math.hypot(p.x - m.x, p.y - m.y);
-        if (dm < 160) {
-          ctx.strokeStyle = `rgba(217,199,100,${0.45 * (1 - dm / 160)})`;
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(m.x, m.y); ctx.stroke();
         }
       }
       raf = requestAnimationFrame(draw);
     };
 
-    const move = (e) => { m.x = e.clientX; m.y = e.clientY; };
-    const leave = () => { m.x = -999; m.y = -999; };
-    init(); draw();
+    const onMove = (e) => { m.x = e.clientX; m.y = e.clientY; };
+    const onLeave = () => { m.x = -999; m.y = -999; };
+
+    init();
+    draw();
     window.addEventListener("resize", init);
-    window.addEventListener("pointermove", move);
-    document.addEventListener("pointerleave", leave);
+    window.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerleave", onLeave);
+
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", init);
-      window.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerleave", leave);
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 

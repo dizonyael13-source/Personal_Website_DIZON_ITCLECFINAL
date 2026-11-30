@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-// Scroll progress bar, cursor glow + ring, reveal-on-scroll, active nav/dots,
-// timeline line, 3D card tilt, avatar parallax and back-to-top button.
 export default function Effects() {
   const bar = useRef(null);
   const glow = useRef(null);
@@ -14,7 +12,6 @@ export default function Effects() {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const cleanups = [];
 
-    // scroll progress + timeline + back to top
     const timeline = document.querySelector(".timeline");
     const onScroll = () => {
       const el = document.documentElement;
@@ -31,7 +28,6 @@ export default function Effects() {
     window.addEventListener("scroll", onScroll, { passive: true });
     cleanups.push(() => window.removeEventListener("scroll", onScroll));
 
-    // reveal on scroll
     if (!reduce) {
       const items = document.querySelectorAll("[data-reveal]");
       const io = new IntersectionObserver(
@@ -44,7 +40,6 @@ export default function Effects() {
       cleanups.push(() => io.disconnect());
     }
 
-    // active nav link + side dots
     const links = [...document.querySelectorAll(".nav ul a, .dots a")];
     const spy = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
@@ -57,7 +52,6 @@ export default function Effects() {
     document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
     cleanups.push(() => spy.disconnect());
 
-    // cursor glow, cursor ring, avatar parallax, card tilt
     if (fine && !reduce) {
       const avatar = document.querySelector(".avatar");
       const ringEl = ring.current;
