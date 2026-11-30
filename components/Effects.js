@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-// Scroll progress bar, cursor glow, reveal-on-scroll, active nav link,
+// Scroll progress bar, cursor glow + ring, reveal-on-scroll, active nav/dots,
 // timeline line, 3D card tilt, avatar parallax and back-to-top button.
 export default function Effects() {
   const bar = useRef(null);
   const glow = useRef(null);
+  const ring = useRef(null);
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
@@ -43,8 +44,8 @@ export default function Effects() {
       cleanups.push(() => io.disconnect());
     }
 
-    // active nav link
-    const links = [...document.querySelectorAll(".nav ul a")];
+    // active nav link + side dots
+    const links = [...document.querySelectorAll(".nav ul a, .dots a")];
     const spy = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) {
@@ -56,10 +57,25 @@ export default function Effects() {
     document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
     cleanups.push(() => spy.disconnect());
 
-    // cursor glow, avatar parallax, card tilt
+    // cursor glow, cursor ring, avatar parallax, card tilt
     if (fine && !reduce) {
       const avatar = document.querySelector(".avatar");
+      const ringEl = ring.current;
+      let tx = -100, ty = -100, cx = -100, cy = -100, raf;
+      const loop = () => {
+        cx += (tx - cx) * 0.18;
+        cy += (ty - cy) * 0.18;
+        if (ringEl) ringEl.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+
       const onMove = (e) => {
+        tx = e.clientX; ty = e.clientY;
+        if (ringEl) {
+          ringEl.classList.add("on");
+          ringEl.classList.toggle("big", e.target instanceof Element && !!e.target.closest("a, button, [data-tilt]"));
+        }
         if (glow.current) {
           glow.current.style.setProperty("--mx", e.clientX + "px");
           glow.current.style.setProperty("--my", e.clientY + "px");
@@ -69,8 +85,14 @@ export default function Effects() {
           avatar.style.setProperty("--py", (e.clientY / window.innerHeight - 0.5) * 2);
         }
       };
+      const onLeave = () => ringEl && ringEl.classList.remove("on");
       window.addEventListener("pointermove", onMove);
-      cleanups.push(() => window.removeEventListener("pointermove", onMove));
+      document.addEventListener("pointerleave", onLeave);
+      cleanups.push(() => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointerleave", onLeave);
+      });
 
       document.querySelectorAll("[data-tilt]").forEach((card) => {
         const move = (e) => {
@@ -94,6 +116,7 @@ export default function Effects() {
     <>
       <div ref={bar} className="progress" aria-hidden="true" />
       <div ref={glow} className="glow" aria-hidden="true" />
+      <div ref={ring} className="cursor" aria-hidden="true" />
       <button
         type="button"
         className={`to-top ${showTop ? "show" : ""}`}
