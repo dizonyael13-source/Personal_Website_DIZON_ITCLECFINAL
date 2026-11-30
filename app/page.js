@@ -1,5 +1,8 @@
 import Avatar from "../components/Avatar";
 import CopyButton from "../components/CopyButton";
+import Effects from "../components/Effects";
+import Particles from "../components/Particles";
+import Typewriter from "../components/Typewriter";
 import { profile, education, about, skills, contact } from "../lib/data";
 
 const nav = [
@@ -10,9 +13,15 @@ const nav = [
   ["Contact", "#contact"],
 ];
 
+const roles = ["an IT student", "a web developer in training", "a problem solver", "a curious builder"];
+const d = (i, step = 90) => ({ "--d": `${i * step}ms` });
+
 export default function Page() {
   return (
     <>
+      <Particles />
+      <Effects />
+
       <header className="topbar">
         <nav className="wrap nav" aria-label="Main">
           <a href="#home" className="brand">Yael Dizon</a>
@@ -27,11 +36,13 @@ export default function Page() {
       <main>
         <section id="home" className="wrap hero">
           <div className="hero-text">
-            <p className="hello">{profile.welcome}</p>
-            <h1>{profile.name}</h1>
-            <p className="role">{profile.role}, {profile.school}</p>
-            <p className="intro">{profile.intro}</p>
-            <div className="actions">
+            <p className="hello" style={{ "--i": 0 }}>{profile.welcome}</p>
+            <h1 style={{ "--i": 1 }}>{profile.name}</h1>
+            <p className="role" style={{ "--i": 2 }}>
+              I'm <Typewriter words={roles} />
+            </p>
+            <p className="intro" style={{ "--i": 3 }}>{profile.intro}</p>
+            <div className="actions" style={{ "--i": 4 }}>
               <a className="btn primary" href="#contact">Get in touch</a>
               <a className="btn" href="https://github.com/dizonyael13-source" target="_blank" rel="noopener noreferrer">View GitHub</a>
             </div>
@@ -40,10 +51,10 @@ export default function Page() {
         </section>
 
         <section id="education" className="wrap section">
-          <h2>Educational background</h2>
+          <h2 data-reveal>Educational background</h2>
           <ol className="timeline">
-            {education.map((e) => (
-              <li key={e.school} className={e.current ? "current" : ""}>
+            {education.map((e, i) => (
+              <li key={e.school} className={e.current ? "current" : ""} data-reveal style={d(i, 110)}>
                 <span className="period">{e.period}</span>
                 <h3>{e.school}</h3>
                 <p className="level">{e.level}</p>
@@ -54,12 +65,12 @@ export default function Page() {
         </section>
 
         <section id="about" className="wrap section">
-          <h2>About me</h2>
+          <h2 data-reveal>About me</h2>
           <div className="about">
-            <div>
+            <div data-reveal>
               {about.paragraphs.map((p) => <p key={p}>{p}</p>)}
             </div>
-            <div>
+            <div data-reveal style={d(2)}>
               <h3>Interests and hobbies</h3>
               <ul className="chips">
                 {about.interests.map((i) => <li key={i}>{i}</li>)}
@@ -69,13 +80,13 @@ export default function Page() {
         </section>
 
         <section id="skills" className="wrap section">
-          <h2>Skills</h2>
+          <h2 data-reveal>Skills</h2>
           <div className="skills">
-            {skills.map((g) => (
-              <div key={g.group}>
+            {skills.map((g, i) => (
+              <div key={g.group} className="tilt" data-tilt data-reveal style={d(i, 120)}>
                 <h3>{g.group}</h3>
                 <ul className="chips solid">
-                  {g.items.map((i) => <li key={i}>{i}</li>)}
+                  {g.items.map((it) => <li key={it}>{it}</li>)}
                 </ul>
               </div>
             ))}
@@ -83,11 +94,11 @@ export default function Page() {
         </section>
 
         <section id="contact" className="wrap section">
-          <h2>Contact</h2>
-          <p className="lead">The quickest way to reach me is by email. Use my school email for anything professional.</p>
+          <h2 data-reveal>Contact</h2>
+          <p className="lead" data-reveal>The quickest way to reach me is by email. Use my school email for anything professional.</p>
           <ul className="contacts">
-            {contact.map((c) => (
-              <li key={c.label}>
+            {contact.map((c, i) => (
+              <li key={c.label} className="tilt" data-tilt data-reveal style={d(i, 90)}>
                 <div>
                   <span className="clabel">{c.label}</span>
                   <a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{c.value}</a>
